@@ -78,3 +78,6 @@ main>*{min-width:0}
 .refs li{margin:4px 0;line-height:1.45;font-size:12px;overflow-wrap:anywhere}
 .ltab.num tr.sub td{font-style:italic;color:var(--grey)}
 .ltab.num tr.sub td:first-child{padding-left:18px}
+.ltab.gl td:first-child{font-weight:bold;color:var(--navy);white-space:nowrap}
+.gl2{align-items:start}
+@media (max-width:700px){.ltab.gl{min-width:0}.ltab.gl td:first-child{white-space:normal}}
