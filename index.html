@@ -49,10 +49,88 @@
     <div class="about">
       <p><b>What it is.</b> A transparent screening model that shows how growth, power-supply choices and supply shocks change Taiwan's energy security, cost and emissions for every year from 2025 to 2050. The <b>Reference</b> is current policy; the <b>Active</b> scenario is whatever the control panel holds.</p>
       <p><b>How to use it.</b> Pick a preset, or choose “Custom” and set the switches. Pick a target year for the tiles and the comparison table. Charts and tiles update at once.</p>
-      <p><b>What it is not.</b> It is not an hourly dispatch or grid model. Reserve margins assume planned plants arrive on schedule. Blockade and Hormuz results are stress tests built from public stock and storage figures; they are not official contingency plans. Values after 2035 on several paths are the authors' assumptions.</p>
       <p><b>Sources.</b> E-STAT (Energy Administration, MOEA), DGBAS, NDC, Taipower, U.S. EIA Taiwan brief (2026), Ifri (2026), TSMC sustainability report and the literature listed in the workbook.</p>
-      <p class="small">Prepared by a student team of the UBC Master of Public Policy and Global Affairs (Global Policy Project, 2026–27). Research prototype; not an official forecast. Charts use <a href="THIRD-PARTY-NOTICES.md">Chart.js</a> (MIT licence).</p>
     </div>
+    <div class="band teal" id="model-logic">MODEL LOGIC — how the model turns settings into results</div>
+    <div class="logic">
+      <p>The same chain of calculations runs for every scenario and every year from 2025 to 2050. Read the schematic from top to bottom; the table below it explains each step.</p>
+      <h3>A. Schematic</h3>
+      <div class="lstage"><div class="lhead">1 · INPUTS — the six groups of yellow controls</div>
+        <div class="lrow six">
+          <div class="lbox in"><b>① Growth drivers</b><span>Population, GDP, traditional industry, semiconductors, AI data centres, EVs, climate, hydrology, fuel prices</span></div>
+          <div class="lbox in"><b>② Power supply</b><span>Nuclear restart units and years, SMRs, solar pace, offshore wind, geothermal, batteries, coal phase-down, reserve coal, gas build-out, hydrogen</span></div>
+          <div class="lbox in"><b>③ Fuel imports</b><span>Canada LNG and start year, extra US LNG and start year, Middle-East cap, Russia exclusion, LNG storage days</span></div>
+          <div class="lbox in"><b>④ Geopolitics</b><span>Current Hormuz crisis path, new Hormuz closure, blockade or quarantine, emergency curtailment, Malacca rerouting</span></div>
+          <div class="lbox in"><b>⑤ Demand-side measures</b><span>18 measures (efficiency, pricing, demand response, storage, obligations) and an ambition multiplier</span></div>
+          <div class="lbox in"><b>⑥ Policy &amp; economics</b><span>Carbon fee, reserve-margin target, exchange rate; plus the preset and the target year</span></div>
+        </div></div>
+      <div class="larrow">▼</div>
+      <div class="lstage"><div class="lrow one"><div class="lbox navy"><b>P · Settings for each scenario</b><span>Every scenario reads a base set of settings (Reference, Active or a preset) and applies its own changes. Presets and the comparison table all use the same formulas.</span></div></div></div>
+      <div class="larrow">▼</div>
+      <div class="lstage"><div class="lhead">2 · DEMAND — how much electricity Taiwan needs</div>
+        <div class="lrow five flow">
+          <div class="lbox blue"><b>M · Macro &amp; growth drivers</b><span>Population, GDP, industry and cooling indices; semiconductor TWh; AI data-centre GW; EV TWh</span></div>
+          <div class="lbox blue"><b>D · Demand by segment</b><span>Separate segments, each with its own driver; calibrated to E-STAT 2025</span></div>
+          <div class="lbox blue"><b>S · Demand-side measures</b><span>18 measures ramp in; savings by segment; peak relief; lower grid losses</span></div>
+          <div class="lbox blue"><b>Consumption → generation required</b><span>Consumption after measures ÷ (1 − loss rate); share of semiconductors + AI</span></div>
+          <div class="lbox blue"><b>K · Peak demand</b><span>Flat loads (fabs, data centres) + diversified loads − demand response</span></div>
+        </div></div>
+      <div class="larrow">▼</div>
+      <div class="lstage"><div class="lhead">3 · SUPPLY — whether supply can keep up, and with which fuels</div>
+        <div class="lrow six flow">
+          <div class="lbox green"><b>C · Installed capacity</b><span>Nuclear, coal, gas, oil, solar, wind, hydro, geothermal, biomass, storage</span></div>
+          <div class="lbox green"><b>G · Must-take supply</b><span>Renewables, nuclear and storage run first; surplus is curtailed</span></div>
+          <div class="lbox green"><b>G · Policy dispatch</b><span>Oil and coal up to policy caps; gas covers the residual</span></div>
+          <div class="lbox orange"><b>L · LNG demand &amp; suppliers</b><span>LNG needed; contracts by origin; Qatar recovery path; spot balances; Hormuz losses</span></div>
+          <div class="lbox green"><b>G2 · Fuel-limited dispatch</b><span>Gas limited by LNG available; emergency coal and oil; unserved energy</span></div>
+          <div class="lbox green"><b>G3 · Final generation mix</b><span>Coal, gas, oil, renewables, nuclear; shares; unserved energy</span></div>
+        </div></div>
+      <div class="larrow">▼</div>
+      <div class="lstage"><div class="lhead">4 · SHOCKS — how exposed Taiwan is</div>
+        <div class="lrow two">
+          <div class="lbox red"><b>B · Blockade and quarantine stress test</b><span>LNG storage and coal stocks are drawn down with coal at maximum, oil running, nuclear and renewables continuing and demand curtailed. Output: days before rationing (full blockade, LNG-only quarantine) and event-year effects.</span></div>
+          <div class="lbox red"><b>Hormuz: current crisis path and a new closure</b><span>The current crisis sets how fast Qatari LNG and Gulf crude return. A new closure removes Gulf volumes for the chosen months; a chosen share is replaced at crisis prices.</span></div>
+        </div></div>
+      <div class="larrow">▼</div>
+      <div class="lstage"><div class="lhead">5 · RESULTS — security, cost and emissions</div>
+        <div class="lrow six">
+          <div class="lbox purple"><b>O · E · Imports &amp; primary energy</b><span>Crude, coal, LNG; import dependence; Hormuz-exposed share</span></div>
+          <div class="lbox purple"><b>X · CO2</b><span>Fuel-combustion CO2 against the NDC proxy path</span></div>
+          <div class="lbox purple"><b>F · Prices &amp; import bill</b><span>Fuel price paths, crisis premiums, bill as a share of GDP</span></div>
+          <div class="lbox purple"><b>V · Investment</b><span>Capacity added since 2025 × unit cost</span></div>
+          <div class="lbox purple"><b>R · Adequacy &amp; status</b><span>Firm capacity, reserve margin, secure / tight / shortfall</span></div>
+          <div class="lbox purple"><b>Checks</b><span>26 integrity tests: calibration, balance closure, double counting, dropdowns, data</span></div>
+        </div></div>
+      <div class="larrow">▼</div>
+      <div class="lstage"><div class="lrow one"><div class="lbox navy"><b>6 · ON THIS PAGE</b><span>18 tiles, 10 charts and the preset comparison show the Active scenario against the Reference.</span></div></div></div>
+
+      <h3>B. Step by step</h3>
+      <div class="table-wrap"><table class="ltab">
+        <tr><th>Step</th><th>Block</th><th>What it does</th><th>How it is calculated</th><th>Main inputs</th></tr>
+<tr><td class="st">P</td><td><b>Settings</b></td><td>Sets the 60 settings for each scenario.</td><td>Every scenario takes a base set of settings (Reference, Active or a preset) and can apply a few overrides. That is how the presets and the comparison table all use the same formulas.</td><td>All controls ①–⑥, the preset and the target year</td></tr>
+<tr><td class="st">M</td><td><b>Macro &amp; growth drivers</b></td><td>Turns growth choices into indices and physical paths.</td><td>Population and GDP paths by scenario; GDP per person index; traditional-industry index; cooling index = (1 + rate)^(year − 2025). Semiconductor TWh, AI data-centre GW and EV TWh are read directly from their path tables.</td><td>① Population, GDP, traditional industry, semiconductors, AI data centres, EVs, climate</td></tr>
+<tr><td class="st">D</td><td><b>Electricity demand before demand-side measures</b></td><td>Builds demand bottom-up from segments that do not overlap.</td><td>Residential = base × population × (GDP per person)^elasticity × cooling. Services, ICT and other electronics = base × GDP^elasticity. AI data centres = GW × utilisation × 8.76. Semiconductors = path. Traditional industry = base × index. Rail, EVs and agriculture are added; the energy sector’s own use is a share of end use.</td><td>E-STAT 2025 consumption by segment; income and GDP elasticities</td></tr>
+<tr><td class="st">S</td><td><b>Demand-side measures</b></td><td>Applies the 18 measures that are switched on.</td><td>Each measure ramps in a straight line from its start year to its full-potential year, scaled by the ambition multiplier. Savings are shares of each segment (capped at 40%). Load-shifting measures give GW of peak relief. Grid-loss reduction lowers losses. Generation required = consumption ÷ (1 − loss rate).</td><td>⑤ The 18 measures and the ambition multiplier</td></tr>
+<tr><td class="st">K</td><td><b>Peak demand</b></td><td>Converts annual energy into the summer peak.</td><td>Fabs and data centres are flat loads (energy ÷ load factor ÷ 8.76). Other loads use their own load factors and a diversity factor calibrated to the 2025 peak. Peak = raw peak − load-shifting relief − EV smart-charging relief.</td><td>Load factors by segment; the 2025 peak</td></tr>
+<tr><td class="st">C</td><td><b>Installed capacity</b></td><td>Capacity by technology at the end of each year.</td><td>Nuclear from the restart units and years, plus an SMR ramp in 2035–2040. Coal, gas, offshore wind and batteries follow path tables. Solar = 2025 capacity + yearly additions (capped). Geothermal ramps to its 2035 target.</td><td>② Nuclear restart, SMRs, solar, offshore wind, geothermal, batteries, coal, gas</td></tr>
+<tr><td class="st">G</td><td><b>Must-take supply and policy dispatch</b></td><td>Ranks supply: clean first, then oil and coal by policy, gas last.</td><td>Must-take = nuclear + solar + wind + hydro + geothermal + biomass + pumped storage (capacity × capacity factor × 8.76). Residual = generation required − must-take; any surplus is curtailed. Coal is limited by capacity and by the policy share cap. Gas covers the rest, up to capacity. Hydrogen or ammonia co-firing replaces a share of thermal fuel.</td><td>① Hydrology; ② coal phase-down, hydrogen; capacity factors</td></tr>
+<tr><td class="st">L</td><td><b>LNG demand and suppliers</b></td><td>Works out LNG needs and who supplies them.</td><td>LNG for power = gas-fired TWh ÷ fleet output per Mt, plus gas used outside power. Contracted supply: Australia, Papua New Guinea (to 2033), Southeast Asia, Russia, United States, Canada (if selected) and Qatar (crisis-recovery path, Middle-East cap). Spot and other suppliers balance the rest. A new Hormuz closure removes Gulf volumes for its duration; a chosen share is replaced.</td><td>③ Canada and US LNG, Middle-East cap, Russia exclusion; ④ Hormuz settings; contract volumes</td></tr>
+<tr><td class="st">G2</td><td><b>Thermal dispatch under fuel limits</b></td><td>Checks that gas plants have fuel.</td><td>Gas-fired output is limited by the LNG actually available. Any gap is covered by emergency coal (including reserve units), then oil. What remains is unserved energy.</td><td>② Reserve coal; plant capacity limits</td></tr>
+<tr><td class="st">B</td><td><b>Blockade and quarantine stress test</b></td><td>How long the grid runs if fuel stops arriving.</td><td>Daily need = demand after emergency curtailment − must-take supply. LNG in storage and coal stocks (39 days) are drawn down with coal at maximum and oil running. Endurance = days before rationing, for a full blockade and for an LNG-only quarantine. In the event year, the mix shifts to coal and LNG imports fall by the cargoes not delivered.</td><td>④ Blockade type, year, length and curtailment; ③ LNG storage days</td></tr>
+<tr><td class="st">G3</td><td><b>Final generation mix</b></td><td>Adds the pieces into the reported mix.</td><td>Coal, gas and oil after emergencies and event-year shifts; renewables; total generation; unserved energy; shares of renewables, low-carbon, coal, gas and nuclear.</td><td>Results of the dispatch and blockade steps</td></tr>
+<tr><td class="st">O</td><td><b>Crude oil and coal imports</b></td><td>Fuel imports other than LNG.</td><td>Crude follows a refinery-run index (road fuel falls with EVs and efficiency, petrochemicals follow traditional industry). Coal = coal for power + coal for steel and cement, split by origin.</td><td>EV path; traditional-industry index; shares by origin</td></tr>
+<tr><td class="st">E</td><td><b>Primary energy and import dependence</b></td><td>Energy-security indicators.</td><td>Primary supply by fuel in Mtoe. Import dependence = 1 − domestic share. Hormuz-exposed share = (Middle-East LNG + Gulf crude) ÷ energy imports.</td><td>Energy conversion factors</td></tr>
+<tr><td class="st">X</td><td><b>CO2 from fuel combustion</b></td><td>Emissions against the NDC proxy path.</td><td>Power CO2 = coal, gas and oil TWh × emission factors (less co-firing). Other sectors scale with road fuel, industry and GDP. Compared with a proxy NDC path: −28% in 2030, −38% in 2035 and net zero in 2050, against 2005.</td><td>Emission factors by fuel</td></tr>
+<tr><td class="st">F</td><td><b>Fuel prices and import bill</b></td><td>What imports cost.</td><td>Price paths by case (2026 reflects the Hormuz crisis). Disruption premiums pass through fully to spot LNG, 30% to oil-indexed contracts and 10% to Henry Hub-linked US and Canadian LNG. Bill = LNG + crude + products + coal, also shown as a share of GDP.</td><td>① Fuel price case; ④ Malacca rerouting; ⑥ exchange rate</td></tr>
+<tr><td class="st">V</td><td><b>Investment since 2025</b></td><td>Screening estimate of capital needs.</td><td>Capacity added since 2025 × unit cost for solar, offshore and onshore wind, batteries, gas, nuclear restart or SMR, and geothermal.</td><td>Unit costs by technology</td></tr>
+<tr><td class="st">R</td><td><b>Peak adequacy and status</b></td><td>Can supply meet the peak with a margin?</td><td>Firm capacity = mid-year capacity × peak capacity credit (calibrated to the 2025 reserve margin of 14.2%), with gas limited by fuel. Reserve margin = firm capacity ÷ peak − 1. Status: shortfall if there is unserved energy or the margin is below 6%; tight if below the target; otherwise secure.</td><td>⑥ Reserve-margin target; peak capacity credits</td></tr>
+      </table></div>
+
+      <h3 id="seg-title">C. Demand segments</h3>
+      <p>Each kilowatt-hour sits in exactly one segment. Semiconductors and new AI data centres have their own paths and are not scaled by GDP, so the AI boom is not counted twice through GDP growth. The 2025 values reproduce E-STAT. The table follows the control panel.</p>
+      <div class="table-wrap"><table class="ltab num" id="seg"></table></div>
+    </div>
+    <p class="small foot">Prepared by a student team of the UBC Master of Public Policy and Global Affairs (Global Policy Project, 2026–27). Research prototype; not an official forecast. Charts use <a href="THIRD-PARTY-NOTICES.md">Chart.js</a> (MIT licence).</p>
   </section>
 </main>
 <script src="chart.umd.min.js"></script>

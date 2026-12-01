@@ -142,8 +142,18 @@
     $('cmp').innerHTML = h;
     metricChart.data = metricData(); metricChart.options.plugins.title.text = state.J123 + ' — every preset in ' + state.C9; metricChart.update();
     $('snap').innerHTML = S.snapshot.map(x => { const v = D(x.value); return '<tr><td>' + esc(txt(D(x.label))) + '</td><td>' + esc(typeof v === 'number' ? E.fmt(v, x.nf) : txt(v)) + '</td></tr>'; }).join('');
+    segments();
     const ck = $('checks'); ck.textContent = 'Running the integrity checks…'; ck.className = 'checks';
     clearTimeout(refresh.t); refresh.t = setTimeout(() => { const v = txt(D('C86')); ck.textContent = v; ck.className = 'checks ' + (v.startsWith('✔') ? 'ok' : 'fail'); }, 30);
+  }
+  const SEG = [['Residential', 'Population × income × cooling', 53.747122, 93, 133], ['Services (excl. ICT)', 'GDP × cooling', 45.560883, 94, 134], ['ICT & existing data centres', 'GDP', 4.356676, 95, 135], ['New AI data centres', 'AI load path (GW) × utilisation', 0, 96, 136], ['Semiconductors (fabs & OSAT)', 'Semiconductor path (TWh)', 48, 97, 137], ['Other electronics & electrical', 'GDP', 21.649145, 98, 138], ['Traditional industry', 'Traditional-industry index', 87.727434, 99, 139], ['Rail & other transport', 'Trend', 1.559644, 100, 100], ['Road EVs', 'EV path', 0.480226, 101, 101], ['Agriculture', 'Constant', 3.335971, 102, 102], ['Energy-sector own use', 'Share of end use', 16.642418, 104, 141]];
+  function segments() {
+    // same cells as section C of the workbook's Model_Logic tab (Engine_TY: E = Reference, F = Active, at the target year)
+    const y = state.C9, T = (c, r) => E.get('Engine_TY', c + r), f = v => typeof v === 'number' ? v.toFixed(1) : '—';
+    const tot = T('F', 142); let h = '<tr><th>Segment</th><th>Driver</th><th>2025 (TWh)</th><th>Reference ' + y + ' (TWh)</th><th>Active ' + y + ', before demand-side measures (TWh)</th><th>Active ' + y + ', after (TWh)</th><th>Share of Active</th></tr>', s = [0, 0, 0, 0];
+    for (const [n, d, b, r1, r2] of SEG) { const v = [b, T('E', r1), T('F', r1), T('F', r2)]; v.forEach((x, i) => s[i] += x); h += '<tr><td>' + esc(n) + '</td><td>' + esc(d) + '</td>' + v.map(x => '<td>' + f(x) + '</td>').join('') + '<td>' + (100 * v[3] / tot).toFixed(1) + '%</td></tr>'; }
+    h += '<tr class="tot"><td>Total electricity consumption</td><td>Sum of the segments</td>' + s.map(x => '<td>' + f(x) + '</td>').join('') + '<td>' + (100 * s[3] / tot).toFixed(1) + '%</td></tr>';
+    $('seg').innerHTML = h; $('seg-title').textContent = 'C. Demand segments — live values for ' + y;
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
