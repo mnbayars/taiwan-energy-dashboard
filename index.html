@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taiwan Energy Security &amp; Forecast Model — Dashboard</title>
+<meta name="description" content="Interactive screening model of Taiwan's electricity demand, power supply, fuel imports and supply shocks, 2025–2050.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <h1>Taiwan Energy Security &amp; Forecast Model — Dashboard</h1>
+  <p>Annual screening model, 2025–2050 · calibrated to E-STAT 2025 · data to September 2026 · version 3 (30 Nov 2026)</p>
+</header>
+<div id="loading">Loading the model…</div>
+<main id="app" hidden>
+  <aside id="panel" aria-label="Control panel">
+    <div class="panel-head">CONTROL PANEL — Taiwan settings</div>
+    <div class="panel-tools">
+      <button id="btn-reset" type="button">Reset</button>
+      <button id="btn-custom" type="button" hidden>Edit these settings</button>
+      <button id="btn-link" type="button">Copy link to this scenario</button>
+      <label class="chk"><input type="checkbox" id="chk-notes"> Show notes</label>
+    </div>
+    <p id="preset-msg" class="preset-msg" hidden></p>
+    <div id="controls"></div>
+  </aside>
+  <section id="results">
+    <div class="band navy" id="kpi-head"></div>
+    <div id="tiles" class="tiles"></div>
+    <div class="band green" id="banner"></div>
+    <div id="charts" class="charts"></div>
+    <div class="band navy" id="cmp-head"></div>
+    <div class="table-wrap"><table id="cmp"></table></div>
+    <div class="metric-row"><label for="metric">Chart metric</label> <select id="metric" class="input"></select></div>
+    <div class="chart-card wide"><canvas id="metric-chart"></canvas></div>
+    <div class="two">
+      <div>
+        <div class="band teal">MACRO &amp; ENERGY SNAPSHOT — Taiwan</div>
+        <table id="snap" class="snap"></table>
+      </div>
+      <div>
+        <div class="band teal">MODEL INTEGRITY</div>
+        <p id="checks" class="checks">Running the workbook's 26 integrity checks…</p>
+        <p class="small">The page runs the same formulas as the Excel workbook (67,000 cells compiled to JavaScript) and was tested cell by cell against it.</p>
+      </div>
+    </div>
+    <div class="band teal">ABOUT THIS MODEL</div>
+    <div class="about">
+      <p><b>What it is.</b> A transparent screening model that shows how growth, power-supply choices and supply shocks change Taiwan's energy security, cost and emissions for every year from 2025 to 2050. The <b>Reference</b> is current policy; the <b>Active</b> scenario is whatever the control panel holds.</p>
+      <p><b>How to use it.</b> Pick a preset, or choose “Custom” and set the switches. Pick a target year for the tiles and the comparison table. Charts and tiles update at once.</p>
+      <p><b>What it is not.</b> It is not an hourly dispatch or grid model. Reserve margins assume planned plants arrive on schedule. Blockade and Hormuz results are stress tests built from public stock and storage figures; they are not official contingency plans. Values after 2035 on several paths are the authors' assumptions.</p>
+      <p><b>Sources.</b> E-STAT (Energy Administration, MOEA), DGBAS, NDC, Taipower, U.S. EIA Taiwan brief (2026), Ifri (2026), TSMC sustainability report and the literature listed in the workbook.</p>
+      <p class="small">Prepared by a student team of the UBC Master of Public Policy and Global Affairs (Global Policy Project, 2026–27). Research prototype; not an official forecast. Charts use <a href="CHARTJS-LICENSE.md">Chart.js</a> (MIT licence).</p>
+    </div>
+  </section>
+</main>
+<script src="chart.umd.min.js"></script>
+<script src="runtime.js"></script>
+<script src="model.js"></script>
+<script src="spec.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+/* Web dashboard: reads the compiled workbook model and mirrors the Excel Dashboard tab. */
+(function () {
+  'use strict';
+  const S = window.TAIWAN_SPEC, E = TaiwanEngine.create(window.TAIWAN_MODEL);
+  const $ = id => document.getElementById(id);
+  const D = ref => E.get('Dashboard', ref);
+  const txt = v => E.isErr(v) ? '—' : E.toStr(v);
+  const CUSTOM = S.presets[0];
+  const state = Object.assign({ C8: null, C9: null, J123: null }, S.defaults);
+  const base = {};
+  const sel = {};          // control cell -> select element
+  let charts = [], metricChart = null;
+
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function fillSelect(s, opts, value) { s.innerHTML = ''; for (const o of opts) { const op = el('option', '', String(o)); op.value = String(o); s.appendChild(op); } s.value = String(value); }
+
+  function buildControls() {
+    const box = $('controls');
+    const addCtl = (ref, label, opts, numeric) => {
+      const row = el('div', 'ctl'); const lab = el('label', '', label); lab.htmlFor = 'in-' + ref;
+      const s = el('select'); s.id = 'in-' + ref; fillSelect(s, opts, state[ref]);
+      s.addEventListener('change', () => { setInput(ref, numeric ? Number(s.value) : s.value); });
+      const note = el('div', 'note'); note.id = 'note-' + ref;
+      row.append(lab, s, note); box.appendChild(row); sel[ref] = s;
+    };
+    for (const r of S.rows) {
+      const ref = 'C' + r.r;
+      if (r.t === 'h') box.appendChild(el('div', 'sec', r.label));
+      else if (r.t === 's') { const d = el('div', 'sum'); d.id = 'sum-' + r.r; box.appendChild(d); }
+      else if (r.t === 'c') addCtl(ref, r.label, r.opts, r.num);
+      else if (r.t === 'n') {
+        const row = el('div', 'ctl'); const lab = el('label', '', r.label); const inp = el('input'); inp.type = 'number'; inp.step = '0.1'; inp.min = '20'; inp.max = '45'; inp.value = state[ref];
+        inp.addEventListener('change', () => { const x = Number(inp.value); if (x > 0) setInput(ref, x); });
+        row.append(lab, inp); box.appendChild(row); sel[ref] = inp;
+      }
+    }
+    fillSelect($('metric'), S.compare.metric.opts, state.J123);
+    $('metric').addEventListener('change', () => setInput('J123', $('metric').value));
+    $('chk-notes').addEventListener('change', e => $('panel').classList.toggle('show-notes', e.target.checked));
+    $('btn-reset').addEventListener('click', () => { for (const k of Object.keys(base)) apply(k, base[k]); refresh(); });
+    $('btn-custom').addEventListener('click', customise);
+    $('btn-link').addEventListener('click', () => {
+      const url = location.href.split('#')[0] + '#' + encodeState();
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => { $('btn-link').textContent = 'Link copied'; }, () => { location.hash = encodeState(); $('btn-link').textContent = 'Link is in the address bar'; });
+      setTimeout(() => { $('btn-link').textContent = 'Copy link to this scenario'; }, 2500);
+    });
+  }
+
+  function apply(ref, v) { state[ref] = v; E.set('Dashboard', ref, v); }
+  function setInput(ref, v) { apply(ref, v); refresh(); }
+
+  // Copy the preset's settings into the switches, then switch to Custom so they can be edited.
+  function customise() {
+    const picks = {};
+    for (const r of S.rows) if (r.t === 'c' && r.r >= 10) { const lab = presetLabel(r); if (lab !== null) picks['C' + r.r] = lab; }
+    for (const k of Object.keys(picks)) apply(k, picks[k]);
+    apply('C8', CUSTOM); refresh();
+  }
+  function presetLabel(r) {
+    const t = txt(D('E' + r.r));
+    if (!t.startsWith('Preset: ')) return null;
+    const lab = t.slice(8); const hit = r.opts.find(o => String(o) === lab);
+    return hit === undefined ? null : hit;
+  }
+
+  function encodeState() { const o = {}; for (const k of Object.keys(base)) if (state[k] !== base[k]) o[k] = state[k]; return 's=' + encodeURIComponent(JSON.stringify(o)); }
+  function decodeState() {
+    const m = /^#s=(.*)$/.exec(location.hash); if (!m) return;
+    try { const o = JSON.parse(decodeURIComponent(m[1])); for (const k of Object.keys(o)) if (k in base && typeof o[k] === typeof base[k]) apply(k, o[k]); } catch (e) { /* ignore a malformed link */ }
+  }
+
+  const DASH = { solid: [], sysDash: [5, 3], dash: [8, 4], sysDot: [2, 2], dashDot: [8, 3, 2, 3], lgDash: [10, 4] };
+  function refParts(ref) { const i = ref.indexOf('!'); return [ref.slice(0, i).replace(/'/g, ''), ref.slice(i + 1)]; }
+  function col(ref) { const [sh, rg] = refParts(ref); return E.range(sh, rg).map(r => r[0]).map(v => E.isErr(v) ? null : v); }
+  function chartData(c) {
+    return { labels: col(c.series[0].cat).map(v => E.toStr(v)), datasets: c.series.map((s, i) => { const colr = s.color || '#1B2A41'; return c.kind === 'bar' ?
+      { label: seriesName(s, i), data: col(s.val), backgroundColor: colr, borderWidth: 0, stack: c.stacked ? 'a' : undefined } :
+      { label: seriesName(s, i), data: col(s.val), borderColor: colr, backgroundColor: colr, borderWidth: Math.max(1.5, s.w), borderDash: DASH[s.dash] || [], pointRadius: 0, pointHoverRadius: 3, tension: 0 }; }) };
+  }
+  function seriesName(s, i) { if (s.name && s.name.ref) { const [sh, rg] = refParts(s.name.ref.replace(/\$/g, '')); return E.toStr(E.get(sh, rg)); } return s.name || ('Series ' + (i + 1)); }
+  function chartOptions(c) {
+    const f = v => E.fmt(v, c.yfmt === '0%' ? '0%' : (c.yfmt === 'General' ? '#,##0.0' : c.yfmt));
+    return { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
+      plugins: { title: { display: true, text: c.title, color: '#111', font: { size: 14, weight: 'bold', family: 'Arial' }, padding: { bottom: 6 } },
+        legend: { position: 'bottom', labels: { boxWidth: c.kind === 'bar' ? 10 : 22, boxHeight: c.kind === 'bar' ? 10 : 1, font: { size: 10.5, family: 'Arial' }, padding: 8 } },
+        tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + (ctx.parsed.y === null ? '—' : f(ctx.parsed.y)) }, filter: it => it.parsed.y !== 0 && it.parsed.y !== null } },
+      scales: { x: { stacked: !!c.stacked, grid: { display: false }, ticks: { font: { size: 10.5, family: 'Arial' }, maxRotation: 45, autoSkip: true } },
+        y: { stacked: !!c.stacked, title: { display: !!c.ytitle, text: c.ytitle, font: { size: 11, weight: 'bold', family: 'Arial' } }, grid: { color: '#e6e6e6' }, ticks: { font: { size: 10.5, family: 'Arial' }, callback: v => c.yfmt === '0%' ? E.fmt(v, '0%') : E.fmt(v, '#,##0') } } } };
+  }
+  function buildCharts() {
+    const box = $('charts'); const list = S.charts.slice(0, S.charts.length - 1);
+    for (const c of list) { const card = el('div', 'chart-card'); const cv = el('canvas'); card.appendChild(cv); box.appendChild(card); charts.push([c, new Chart(cv, { type: c.kind, data: chartData(c), options: chartOptions(c) })]); }
+    const mc = S.charts[S.charts.length - 1];
+    metricChart = new Chart($('metric-chart'), { type: 'bar', data: metricData(), options: Object.assign(chartOptions(Object.assign({}, mc, { title: '' })), {}) });
+    metricChart.options.plugins.legend.display = false; metricChart.options.plugins.title.display = true; metricChart.options.scales.x.ticks.maxRotation = 0; metricChart.options.scales.x.ticks.autoSkip = false; metricChart.options.scales.x.ticks.font = { size: 9.5, family: 'Arial' };
+  }
+  function metricData() {
+    const C = S.compare;
+    return { labels: C.head.map(h => wrap(txt(D(h)), 20)), datasets: [{ label: state.J123, data: C.metric.row.map(h => { const v = D(h); return typeof v === 'number' ? v : null; }), backgroundColor: C.head.map((h, i) => i === 1 ? '#D62612' : i === 0 ? '#7F8C8D' : '#2E86C1') }] };
+  }
+
+  function wrap(t, n) { const out = []; let cur = ''; for (const w of t.split(' ')) { if (cur && (cur + ' ' + w).length > n) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; } if (cur) out.push(cur); return out; }
+  function tone(i, v) {
+    // the workbook's traffic-light rules for the security tiles
+    const rm = E.get(S.names.rm_target[0], S.names.rm_target[1]);
+    if (i === 0) return /SHORT/.test(v) ? 'bad' : /TIGHT/.test(v) ? 'neutral' : 'good';
+    if (i === 3) return v < 0.06 ? 'bad' : v < rm ? 'neutral' : 'good';
+    if (i === 4) return v > 0.05 ? 'bad' : 'good';
+    if (i === 5) return v < 30 ? 'bad' : v < 60 ? 'neutral' : 'good';
+    if (i === 9) return v > 0.2 ? 'neutral' : '';
+    if (i === 13) return E.get('Engine_TY', 'F307') > E.get('Engine_TY', 'F309') ? 'neutral' : '';
+    return '';
+  }
+  function buildTiles() { const box = $('tiles'); S.tiles.forEach((t, i) => { const d = el('div', 'tile'); d.append(el('div', 'l', t.label), el('div', 'v'), el('div', 's')); d.id = 'tile-' + i; box.appendChild(d); }); }
+
+  function refresh() {
+    const preset = state.C8 !== CUSTOM;
+    $('kpi-head').textContent = txt(D('G5'));
+    S.tiles.forEach((t, i) => {
+      const d = $('tile-' + i), v = D(t.value);
+      d.children[1].textContent = E.isErr(v) ? '—' : (typeof v === 'number' ? E.fmt(v, t.nf) : v);
+      d.children[1].className = 'v ' + (E.isErr(v) ? '' : tone(i, v));
+      d.children[2].textContent = txt(D(t.sub));
+    });
+    const b = $('banner'); b.textContent = txt(D('G18')); b.className = 'band ' + (E.get('Engine_TY', 'F349') === 3 ? 'alert' : 'green');
+    for (const r of S.rows) {
+      const ref = 'C' + r.r;
+      if (r.t === 's') $('sum-' + r.r).textContent = txt(D('B' + r.r));
+      else if (r.t === 'c') {
+        const s = sel[ref], locked = preset && r.r >= 10;
+        if (locked) { const lab = presetLabel(r); s.value = String(lab === null ? state[ref] : lab); } else s.value = String(state[ref]);
+        s.disabled = locked;
+        const n = $('note-' + ref); if (n) n.textContent = r.r >= 10 ? txt(D('E' + r.r)) : '';
+      }
+    }
+    $('preset-msg').hidden = !preset; $('btn-custom').hidden = !preset;
+    if (preset) $('preset-msg').textContent = 'Preset “' + state.C8 + '” is active, so the switches below show its settings and are locked. Choose “Edit these settings” to change them.';
+    for (const [c, ch] of charts) { ch.data = chartData(c); ch.options.plugins.title.text = c.title; ch.update(); }
+    const C = S.compare; $('cmp-head').textContent = txt(D(C.title));
+    let h = '<tr><th>Metric</th>' + C.head.map((x, i) => '<th' + (i === 1 ? ' class="act"' : '') + '>' + esc(txt(D(x))) + '</th>').join('') + '</tr>';
+    for (const row of C.rows) h += '<tr><td>' + esc(row.label) + '</td>' + row.cells.map((x, i) => { const v = D(x); const s = E.isErr(v) ? '—' : typeof v === 'number' ? E.fmt(v, row.nf) : v; const cls = (i === 1 ? 'act ' : '') + (typeof v === 'string' ? (/SHORT/.test(v) ? 'bad' : /TIGHT/.test(v) ? 'neutral' : /SECURE/.test(v) ? 'good' : '') : ''); return '<td class="' + cls + '">' + esc(s) + '</td>'; }).join('') + '</tr>';
+    $('cmp').innerHTML = h;
+    metricChart.data = metricData(); metricChart.options.plugins.title.text = state.J123 + ' — every preset in ' + state.C9; metricChart.update();
+    $('snap').innerHTML = S.snapshot.map(x => { const v = D(x.value); return '<tr><td>' + esc(txt(D(x.label))) + '</td><td>' + esc(typeof v === 'number' ? E.fmt(v, x.nf) : txt(v)) + '</td></tr>'; }).join('');
+    const ck = $('checks'); ck.textContent = 'Running the integrity checks…'; ck.className = 'checks';
+    clearTimeout(refresh.t); refresh.t = setTimeout(() => { const v = txt(D('C86')); ck.textContent = v; ck.className = 'checks ' + (v.startsWith('✔') ? 'ok' : 'fail'); }, 30);
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+  state.C8 = E.get('Dashboard', 'C8'); state.C9 = E.get('Dashboard', 'C9'); state.J123 = E.get('Dashboard', 'J123');
+  Object.assign(base, state);
+  // the preset and target-year selectors sit in rows 8 and 9 of the control list
+  for (const r of S.rows) { if (r.r === 8) r.opts = S.presets; if (r.r === 9) { r.opts = S.years; r.num = true; } }
+  decodeState();
+  buildControls(); buildTiles(); buildCharts(); refresh();
+  $('loading').hidden = true; $('app').hidden = false;
+  for (const [, ch] of charts) ch.resize(); metricChart.resize();
+  window.TaiwanDashboard = { engine: E, state, refresh, setInput };
+})();
