@@ -2,7 +2,7 @@
 
 An interactive, browser-based version of a spreadsheet screening model of Taiwan's electricity demand, power supply, fuel imports and supply shocks, 2025–2050.
 
-**Live site:** enable GitHub Pages for this repository (Settings → Pages → Deploy from a branch → `main` / root) and open the address shown there.
+**Live site:** https://mnbayars.github.io/taiwan-energy-dashboard/
 
 ## What it does
 
@@ -22,7 +22,7 @@ The compiled model was tested cell by cell against the workbook as calculated by
 | `runtime.js` | Spreadsheet runtime (Excel semantics for the functions the model uses) |
 | `model.js` | Compiled formulas and constants (generated; do not edit by hand) |
 | `spec.js` | Layout of controls, tiles and charts taken from the workbook (generated) |
-| `chart.umd.min.js` | Chart.js 4 (MIT licence, see `CHARTJS-LICENSE.md`) |
+| `chart.umd.min.js` | Chart.js 4 (MIT licence, see `THIRD-PARTY-NOTICES.md`) |
 
 ## Limits
 
