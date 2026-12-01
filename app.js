@@ -115,7 +115,7 @@
 
   function refresh() {
     const preset = state.C8 !== CUSTOM;
-    $('kpi-head').textContent = txt(D('G5'));
+    $('kpi-head').textContent = txt(D('G5')).replace(' (big number)', '').replace(' (small print)', '');
     S.tiles.forEach((t, i) => {
       const d = $('tile-' + i), v = D(t.value);
       d.children[1].textContent = E.isErr(v) ? '—' : (typeof v === 'number' ? E.fmt(v, t.nf) : v);
