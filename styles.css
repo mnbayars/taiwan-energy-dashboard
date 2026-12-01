@@ -72,3 +72,9 @@ main>*{min-width:0}
 @media (max-width:1100px){.lrow.six,.lrow.five{grid-template-columns:repeat(3,1fr)}.lrow.flow .lbox::after{display:none}}
 @media (max-width:700px){.lrow.six,.lrow.five,.lrow.two{grid-template-columns:1fr}.ltab{min-width:640px}.ltab.num{min-width:560px}}
 .ltab.num th:not(:first-child):not(:nth-child(2)){white-space:normal;min-width:84px}
+.refs h3{font-size:13px;color:var(--teal);margin:14px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.refs p{margin:8px 0;line-height:1.45}
+.refs ol{margin:6px 0 10px;padding-left:28px;max-width:1100px}
+.refs li{margin:4px 0;line-height:1.45;font-size:12px;overflow-wrap:anywhere}
+.ltab.num tr.sub td{font-style:italic;color:var(--grey)}
+.ltab.num tr.sub td:first-child{padding-left:18px}

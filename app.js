@@ -151,7 +151,10 @@
     // same cells as section C of the workbook's Model_Logic tab (Engine_TY: E = Reference, F = Active, at the target year)
     const y = state.C9, T = (c, r) => E.get('Engine_TY', c + r), f = v => typeof v === 'number' ? v.toFixed(1) : '—';
     const tot = T('F', 142); let h = '<tr><th>Segment</th><th>Driver</th><th>2025 (TWh)</th><th>Reference ' + y + ' (TWh)</th><th>Active ' + y + ', before demand-side measures (TWh)</th><th>Active ' + y + ', after (TWh)</th><th>Share of Active</th></tr>', s = [0, 0, 0, 0];
-    for (const [n, d, b, r1, r2] of SEG) { const v = [b, T('E', r1), T('F', r1), T('F', r2)]; v.forEach((x, i) => s[i] += x); h += '<tr><td>' + esc(n) + '</td><td>' + esc(d) + '</td>' + v.map(x => '<td>' + f(x) + '</td>').join('') + '<td>' + (100 * v[3] / tot).toFixed(1) + '%</td></tr>'; }
+    for (const [n, d, b, r1, r2] of SEG) { const v = [b, T('E', r1), T('F', r1), T('F', r2)]; v.forEach((x, i) => s[i] += x); h += '<tr><td>' + esc(n) + '</td><td>' + esc(d) + '</td>' + v.map(x => '<td>' + f(x) + '</td>').join('') + '<td>' + (100 * v[3] / tot).toFixed(1) + '%</td></tr>';
+      // TSMC: 2025 from its Sustainability Report (2,980 GWh renewable in Taiwan fabs = 11.5% of their electricity); later years keep its 2025 share of the segment
+      if (r1 === 97) { const k = 2.98 / 0.115 / 48, t = v.map((x, i) => i ? x * k : 2.98 / 0.115); h += '<tr class="sub"><td>of which TSMC, Taiwan fabs (estimate)</td><td>2025 share of the segment (' + (100 * k).toFixed(0) + '%) held constant</td>' + t.map(x => '<td>' + f(x) + '</td>').join('') + '<td>' + (100 * t[3] / tot).toFixed(1) + '%</td></tr>'; }
+    }
     h += '<tr class="tot"><td>Total electricity consumption</td><td>Sum of the segments</td>' + s.map(x => '<td>' + f(x) + '</td>').join('') + '<td>' + (100 * s[3] / tot).toFixed(1) + '%</td></tr>';
     $('seg').innerHTML = h; $('seg-title').textContent = 'C. Demand segments — live values for ' + y;
   }
