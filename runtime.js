@@ -145,6 +145,8 @@
     function bools(args) { const o = []; for (const a of args) { if (isArr(a)) { for (const row of arr(a)) for (const x of row) if (typeof x === 'number' || typeof x === 'boolean') o.push(T(x)); } else o.push(T(a)); } return o; }
     const XOR_ = (...a) => bools(a).some(x => x), XAND = (...a) => bools(a).every(x => x);
     const XABS = a => isArr(a) ? arr(a).map(row => row.map(x => Math.abs(num(x)))) : Math.abs(num(a));
+    // Excel ROUND: half away from zero, on the value as Excel shows it (15 significant digits)
+    const ROUND = (x, n) => { x = num(x); const m = Math.pow(10, n === undefined ? 0 : Math.trunc(num(n))); const y = Math.round(Number((Math.abs(x) * m).toPrecision(15))) / m; return x < 0 ? -y : y; };
     const TEXT = (v, f) => { if (isArr(v)) v = scalarOf(v); return typeof v === 'number' ? fmtNum(v, toStr(f)) : toStr(v); };
     function COUNTIF(r, crit) {
       let n = 0, op = '=', c = crit;
@@ -186,7 +188,7 @@
       if (best < 0) throw err('#N/A');
       return best + 1;
     }
-    const m = factory({ V, R, T, ERR: t => { throw err(t); }, NEG, ADD, SUB, MUL, DIV, POW, CAT, EQ, NE, LT, GT, LE, GE, IFE, ISNA, ISNUM, ISERR, CHOOSE, XMIN, XMAX, XSUM, SUMPRODUCT, XOR_, XAND, XABS, TEXT, COUNTIF, RANK, COUNTA, INDEX, MATCH });
+    const m = factory({ V, R, T, ERR: t => { throw err(t); }, NEG, ADD, SUB, MUL, DIV, POW, CAT, EQ, NE, LT, GT, LE, GE, IFE, ISNA, ISNUM, ISERR, CHOOSE, XMIN, XMAX, XSUM, SUMPRODUCT, XOR_, XAND, XABS, TEXT, COUNTIF, RANK, COUNTA, INDEX, MATCH, ROUND });
     meta = m.meta; F = m.F;
     const sidx = {}; meta.sheets.forEach((n, i) => { sidx[n] = i; });
     meta.sheets.forEach((n, s) => {

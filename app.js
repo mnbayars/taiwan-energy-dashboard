@@ -23,9 +23,25 @@
       const note = el('div', 'note'); note.id = 'note-' + ref;
       row.append(lab, s, note); box.appendChild(row); sel[ref] = s;
     };
+    // one of the user's own plants: GW to add and the first full year in operation
+    const addPlant = r => {
+      const gw = 'C' + r.r, yr = 'D' + r.r;
+      const row = el('div', 'ctl u'); row.id = 'row-' + r.r; const lab = el('label', '', r.label); lab.htmlFor = 'in-' + gw;
+      const inp = el('input'); inp.type = 'number'; inp.id = 'in-' + gw; inp.min = '0'; inp.max = '100'; inp.step = '0.1'; inp.value = state[gw]; inp.title = 'GW to add (0 = none)';
+      inp.addEventListener('change', () => { let x = Number(inp.value); if (!(x >= 0)) x = 0; if (x > 100) x = 100; inp.value = x; setInput(gw, x); });
+      const s = el('select'); s.id = 'in-' + yr; s.title = 'First full year in operation'; s.setAttribute('aria-label', r.label + ': first full year in operation'); fillSelect(s, r.years, state[yr]);
+      s.addEventListener('change', () => setInput(yr, Number(s.value)));
+      const pair = el('div', 'pair'); pair.append(inp, s);
+      const note = el('div', 'note'); note.id = 'note-' + gw;
+      row.append(lab, pair, note); box.appendChild(row); sel[gw] = inp; sel[yr] = s;
+    };
     for (const r of S.rows) {
       const ref = 'C' + r.r;
-      if (r.t === 'h') box.appendChild(el('div', 'sec', r.label));
+      if (r.t === 'h') {
+        box.appendChild(el('div', 'sec', r.label));
+        if (r.cols) { const row = el('div', 'ctl cap'), pair = el('div', 'pair'); pair.append(el('span', '', r.cols[0]), el('span', '', r.cols[1])); row.append(el('span'), pair); box.appendChild(row); }
+      }
+      else if (r.t === 'u') addPlant(r);
       else if (r.t === 's') { const d = el('div', 'sum'); d.id = 'sum-' + r.r; box.appendChild(d); }
       else if (r.t === 'c') addCtl(ref, r.label, r.opts, r.num);
       else if (r.t === 'n') {
@@ -46,13 +62,13 @@
     });
   }
 
-  function apply(ref, v) { state[ref] = v; E.set('Dashboard', ref, v); }
+  function apply(ref, v) { state[ref] = v; const i = ref.indexOf('!'); if (i < 0) E.set('Dashboard', ref, v); else E.set(ref.slice(0, i), ref.slice(i + 1), v); }
   function setInput(ref, v) { apply(ref, v); refresh(); }
 
   // Copy the preset's settings into the switches, then switch to Custom so they can be edited.
   function customise() {
     const picks = {};
-    for (const r of S.rows) if (r.t === 'c' && r.r >= 10) { const lab = presetLabel(r); if (lab !== null) picks['C' + r.r] = lab; }
+    for (const r of S.rows) if (r.t === 'c' && r.r >= 10 && !r.free) { const lab = presetLabel(r); if (lab !== null) picks['C' + r.r] = lab; }
     for (const k of Object.keys(picks)) apply(k, picks[k]);
     apply('C8', CUSTOM); refresh();
   }
@@ -127,14 +143,19 @@
       const ref = 'C' + r.r;
       if (r.t === 's') $('sum-' + r.r).textContent = txt(D('B' + r.r));
       else if (r.t === 'c') {
-        const s = sel[ref], locked = preset && r.r >= 10;
+        const s = sel[ref], locked = preset && r.r >= 10 && !r.free;
         if (locked) { const lab = presetLabel(r); s.value = String(lab === null ? state[ref] : lab); } else s.value = String(state[ref]);
         s.disabled = locked;
         const n = $('note-' + ref); if (n) n.textContent = r.r >= 10 ? txt(D('E' + r.r)) : '';
       }
+      else if (r.t === 'u') {
+        sel[ref].value = state[ref]; sel['D' + r.r].value = String(state['D' + r.r]);
+        $('row-' + r.r).classList.toggle('off', state[S.custom.on] !== 'ON');
+        $('note-' + ref).textContent = txt(D('E' + r.r));
+      }
     }
     $('preset-msg').hidden = !preset; $('btn-custom').hidden = !preset;
-    if (preset) $('preset-msg').textContent = 'Preset “' + state.C8 + '” is active, so the switches below show its settings and are locked. Choose “Edit these settings” to change them.';
+    if (preset) $('preset-msg').textContent = 'Preset “' + state.C8 + '” is active, so the switches below show its settings and are locked. Choose “Edit these settings” to change them. Group ③, your own plants, stays open and is added on top.';
     for (const [c, ch] of charts) { ch.data = chartData(c); ch.options.plugins.title.text = c.title; ch.update(); }
     const C = S.compare; $('cmp-head').textContent = txt(D(C.title));
     let h = '<tr><th>Metric</th>' + C.head.map((x, i) => '<th' + (i === 1 ? ' class="act"' : '') + '>' + esc(txt(D(x))) + '</th>').join('') + '</tr>';
@@ -142,9 +163,9 @@
     $('cmp').innerHTML = h;
     metricChart.data = metricData(); metricChart.options.plugins.title.text = state.J123 + ' — every preset in ' + state.C9; metricChart.update();
     $('snap').innerHTML = S.snapshot.map(x => { const v = D(x.value); return '<tr><td>' + esc(txt(D(x.label))) + '</td><td>' + esc(typeof v === 'number' ? E.fmt(v, x.nf) : txt(v)) + '</td></tr>'; }).join('');
-    segments();
+    segments(); costs();
     const ck = $('checks'); ck.textContent = 'Running the integrity checks…'; ck.className = 'checks';
-    clearTimeout(refresh.t); refresh.t = setTimeout(() => { const v = txt(D('C86')); ck.textContent = v; ck.className = 'checks ' + (v.startsWith('✔') ? 'ok' : 'fail'); }, 30);
+    clearTimeout(refresh.t); refresh.t = setTimeout(() => { const v = txt(D(S.checks)); ck.textContent = v; ck.className = 'checks ' + (v.startsWith('✔') ? 'ok' : 'fail'); }, 30);
   }
   const SEG = [['Residential', 'Population × income × cooling', 53.747122, 93, 133], ['Services (excl. ICT)', 'GDP × cooling', 45.560883, 94, 134], ['ICT & existing data centres', 'GDP', 4.356676, 95, 135], ['New AI data centres', 'AI load path (GW) × utilisation', 0, 96, 136], ['Semiconductors (fabs & OSAT)', 'Semiconductor path (TWh)', 48, 97, 137], ['Other electronics & electrical', 'GDP', 21.649145, 98, 138], ['Traditional industry', 'Traditional-industry index', 87.727434, 99, 139], ['Rail & other transport', 'Trend', 1.559644, 100, 100], ['Road EVs', 'EV path', 0.480226, 101, 101], ['Agriculture', 'Constant', 3.335971, 102, 102], ['Energy-sector own use', 'Share of end use', 16.642418, 104, 141]];
   function segments() {
@@ -158,6 +179,38 @@
     h += '<tr class="tot"><td>Total electricity consumption</td><td>Sum of the segments</td>' + s.map(x => '<td>' + f(x) + '</td>').join('') + '<td>' + (100 * s[3] / tot).toFixed(1) + '%</td></tr>';
     $('seg').innerHTML = h; $('seg-title').textContent = 'C. Demand segments — live values for ' + y;
   }
+  // Section D: unit investment costs of the custom plants (editable) and what the additions cost in the target year
+  const gwf = x => typeof x === 'number' ? x.toFixed(2).replace(/0$/, '') : '—';
+  const P = (sheetRef) => { const i = sheetRef.indexOf('!'); return E.get(sheetRef.slice(0, i), sheetRef.slice(i + 1)); };
+  function buildCosts() {
+    const t = $('cost'); let h = '<tr><th>Plant type</th><th>Unit investment cost (US$ bn per GW)</th><th>Same cost in US$ per kW</th><th>Model default (US$ bn per GW)</th><th>Basis</th><th>Capacity factor</th><th>Counted at peak</th><th id="cost-h-gw"></th><th id="cost-h-inv"></th></tr>';
+    for (const p of S.custom.plants) { const m = /\((.+)\)/.exec(p.tech);
+      h += '<tr id="cost-row-' + p.key + '"><td>' + esc(p.label) + (m ? '<small>' + esc(m[1]) + '</small>' : '') + '</td><td><input type="number" min="0" max="50" step="0.05" id="cost-' + p.key + '" aria-label="' + esc(p.label) + ': unit investment cost, US$ bn per GW"></td><td></td><td>' + E.fmt(base[p.cost], '0.00') + '</td><td class="basis">' + esc(p.basis) + '</td><td></td><td></td><td></td><td></td></tr>'; }
+    h += '<tr class="tot" id="cost-row-total"><td>All custom additions</td><td></td><td></td><td></td><td class="basis"></td><td></td><td></td><td></td><td></td></tr>';
+    t.innerHTML = h;
+    for (const p of S.custom.plants) { const inp = $('cost-' + p.key);
+      inp.addEventListener('change', () => { const x = Number(inp.value); if (inp.value === '' || !(x >= 0) || x > 50) { inp.value = state[p.cost]; return; } setInput(p.cost, x); }); }
+    $('btn-costs').addEventListener('click', () => { for (const p of S.custom.plants) apply(p.cost, base[p.cost]); refresh(); });
+  }
+  function costs() {
+    const y = state.C9, T = r => E.get('Engine_TY', 'F' + r), R = S.custom.rows, pct = v => typeof v === 'number' ? E.fmt(v, '0.0%') : '—';
+    $('cost-h-gw').textContent = 'Your addition in operation in ' + y + ' (GW)'; $('cost-h-inv').textContent = 'Investment in ' + y + ' (US$ bn)';
+    let changed = 0;
+    for (const p of S.custom.plants) {
+      const td = $('cost-row-' + p.key).children, c = state[p.cost], gw = T(p.add), inp = $('cost-' + p.key);
+      if (document.activeElement !== inp || Number(inp.value) !== c) inp.value = c;
+      const diff = c !== base[p.cost]; if (diff) changed++; td[1].className = diff ? 'chg' : '';
+      td[2].textContent = E.fmt(c * 1000, '#,##0');
+      td[5].textContent = p.cf ? pct(P(p.cf)) : '—'; td[6].textContent = pct(P(p.df));
+      td[7].textContent = gwf(gw); td[8].textContent = typeof gw === 'number' ? E.fmt(gw * c, '#,##0.00') : '—';
+    }
+    const tt = $('cost-row-total').children; tt[7].textContent = gwf(T(R.add_total)); tt[8].textContent = E.fmt(T(R.inv_add), '#,##0.00');
+    $('cost-msg').textContent = changed ? changed + (changed === 1 ? ' cost differs' : ' costs differ') + ' from the model default.' : 'All five costs are at the model defaults.';
+    const on = state[S.custom.on] === 'ON', tot = T(R.add_total);
+    $('cost-sum').textContent = !on ? 'Custom additions are switched off in group ③, so no plant is added.' : tot === 0 ? 'No custom plant is in operation in ' + y + '. Enter GW in group ③ of the control panel to see its investment here.'
+      : 'In ' + y + ' your additions can produce up to ' + E.fmt(T(R.add_twh), '#,##0.0') + ' TWh a year, add ' + E.fmt(T(R.add_firm), '0.0') + ' GW of firm capacity at the peak and cost US$ ' + E.fmt(T(R.inv_add), '#,##0.0') + ' bn to build. This is already inside the “Investment since 2025” tile.';
+    $('costs').textContent = 'D. Cost assumptions — custom capacity additions, live values for ' + y;
+  }
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
   state.C8 = E.get('Dashboard', 'C8'); state.C9 = E.get('Dashboard', 'C9'); state.J123 = E.get('Dashboard', 'J123');
@@ -165,7 +218,7 @@
   // the preset and target-year selectors sit in rows 8 and 9 of the control list
   for (const r of S.rows) { if (r.r === 8) r.opts = S.presets; if (r.r === 9) { r.opts = S.years; r.num = true; } }
   decodeState();
-  buildControls(); buildTiles(); buildCharts(); refresh();
+  buildControls(); buildTiles(); buildCharts(); buildCosts(); refresh();
   $('loading').hidden = true; $('app').hidden = false;
   for (const [, ch] of charts) ch.resize(); metricChart.resize();
   window.TaiwanDashboard = { engine: E, state, refresh, setInput };

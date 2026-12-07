@@ -56,7 +56,7 @@ main>*{min-width:0}
 .logic p{margin:8px 0;line-height:1.45;max-width:1000px}
 .lhead{font-weight:bold;color:var(--navy);font-size:12px;margin:2px 0 5px}
 .lrow{display:grid;gap:14px}
-.lrow.six{grid-template-columns:repeat(6,1fr)}.lrow.five{grid-template-columns:repeat(5,1fr)}.lrow.two{grid-template-columns:repeat(2,1fr)}.lrow.one{grid-template-columns:1fr}
+.lrow.seven{grid-template-columns:repeat(7,1fr)}.lrow.six{grid-template-columns:repeat(6,1fr)}.lrow.five{grid-template-columns:repeat(5,1fr)}.lrow.two{grid-template-columns:repeat(2,1fr)}.lrow.one{grid-template-columns:1fr}
 .lbox{position:relative;background:var(--tile);border:1px solid #d5dbe3;border-radius:3px;min-width:0;display:flex;flex-direction:column}
 .lbox b{display:block;padding:5px 6px;font-size:11.5px;color:#fff;border-radius:2px 2px 0 0}
 .lbox span{display:block;padding:6px;font-size:11px;line-height:1.35;color:#222}
@@ -69,8 +69,8 @@ main>*{min-width:0}
 .ltab.num td:not(:first-child):not(:nth-child(2)),.ltab.num th:not(:first-child):not(:nth-child(2)){text-align:right;white-space:nowrap}
 .ltab.num tr.tot td{font-weight:bold;background:var(--tile)}
 .foot{margin:14px 0 4px}
-@media (max-width:1100px){.lrow.six,.lrow.five{grid-template-columns:repeat(3,1fr)}.lrow.flow .lbox::after{display:none}}
-@media (max-width:700px){.lrow.six,.lrow.five,.lrow.two{grid-template-columns:1fr}.ltab{min-width:640px}.ltab.num{min-width:560px}}
+@media (max-width:1100px){.lrow.seven{grid-template-columns:repeat(4,1fr)}.lrow.six,.lrow.five{grid-template-columns:repeat(3,1fr)}.lrow.flow .lbox::after{display:none}}
+@media (max-width:700px){.lrow.seven,.lrow.six,.lrow.five,.lrow.two{grid-template-columns:1fr}.ltab{min-width:640px}.ltab.num{min-width:560px}}
 .ltab.num th:not(:first-child):not(:nth-child(2)){white-space:normal;min-width:84px}
 .refs h3{font-size:13px;color:var(--teal);margin:14px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
 .refs p{margin:8px 0;line-height:1.45}
@@ -81,3 +81,19 @@ main>*{min-width:0}
 .ltab.gl td:first-child{font-weight:bold;color:var(--navy);white-space:nowrap}
 .gl2{align-items:start}
 @media (max-width:700px){.ltab.gl{min-width:0}.ltab.gl td:first-child{white-space:normal}}
+/* custom capacity additions (control group 3) and their cost table */
+.ctl .pair{display:grid;grid-template-columns:1fr 1fr;gap:4px;min-width:0}
+.ctl.cap{padding-top:4px;padding-bottom:1px;border-top:0}
+.ctl.cap .pair span{font-size:10.5px;color:var(--grey);font-weight:bold}
+.ctl.u.off label,.ctl.u.off .pair{opacity:.55}
+.ltab.cost td,.ltab.cost th{white-space:normal}
+.ltab.cost td:nth-child(2){white-space:nowrap}
+.ltab.cost input{font:inherit;font-size:12px;font-weight:bold;color:#0000FF;background:var(--input);border:1px solid #d9c98a;border-radius:2px;padding:3px 4px;width:78px;text-align:right}
+.ltab.cost td.basis,.ltab.cost th:nth-child(5){text-align:left!important;white-space:normal!important;min-width:150px}
+.ltab.cost td.basis{color:var(--grey)}
+.ltab.cost td:first-child{min-width:190px}
+.ltab.cost tr.tot td:first-child{white-space:nowrap}
+.ltab.cost td.chg{background:#FFF8E1}
+.ltab.cost td small{display:block;color:var(--grey);font-weight:normal}
+.cost-tools{margin:8px 0}
+#cost-sum{font-size:11.5px;color:#008000;font-style:italic;margin:6px 0}

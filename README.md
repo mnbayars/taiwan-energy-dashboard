@@ -6,15 +6,16 @@ An interactive, browser-based version of a spreadsheet screening model of Taiwan
 
 ## What it does
 
-- 61 controls in six groups: growth drivers, power supply, fuel imports, geopolitics, 18 demand-side measures, policy.
+- 73 controls in seven groups: growth drivers, power supply, custom capacity additions (your own solar, onshore wind, offshore wind, coal and battery plants), fuel imports, geopolitics, 18 demand-side measures, policy.
 - Nine preset scenarios plus "Custom"; any target year from 2026 to 2050.
 - 18 result tiles, ten charts and a comparison of every preset, all recalculated in the browser.
+- Editable unit investment costs for the custom plants (Model Logic, section D); a changed cost flows through to the investment results.
 
 ## How it works
 
-The page runs the same formulas as the Excel workbook. A small compiler turned the 67,000 formula cells the dashboard depends on into about 4,000 JavaScript functions (`model.js`), which a spreadsheet runtime (`runtime.js`) evaluates on demand. Nothing is sent to a server.
+The page runs the same formulas as the Excel workbook. A small compiler turned the 71,000 formula cells the dashboard depends on into about 4,200 JavaScript functions (`model.js`), which a spreadsheet runtime (`runtime.js`) evaluates on demand. Nothing is sent to a server.
 
-The compiled model was tested cell by cell against the workbook as calculated by LibreOffice: for the saved settings and for eight random combinations of settings, all 67,000 values matched to within rounding error (relative difference below 1e-11).
+The compiled model was tested cell by cell against the workbook as calculated by LibreOffice: for the saved settings and for 13 other combinations of settings (including custom capacity additions and changed unit costs), all 71,000 values matched to within rounding error (relative difference below 1e-12).
 
 | File | Purpose |
 | --- | --- |
