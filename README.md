@@ -4,12 +4,15 @@ An interactive, browser-based version of a spreadsheet screening model of Taiwan
 
 **Live site:** https://mnbayars.github.io/taiwan-energy-dashboard/
 
+**Phone version:** https://mnbayars.github.io/taiwan-energy-dashboard/mobile.html
+
 ## What it does
 
 - 73 controls in seven groups: growth drivers, power supply, custom capacity additions (your own solar, onshore wind, offshore wind, coal and battery plants), fuel imports, geopolitics, 18 demand-side measures, policy.
 - Nine preset scenarios plus "Custom"; any target year from 2026 to 2050.
 - 18 result tiles, ten charts and a comparison of every preset, all recalculated in the browser.
 - Editable unit investment costs for the custom plants (Model Logic, section D); a changed cost flows through to the investment results.
+- A phone version (`mobile.html`) with the same model on a simpler screen: scenario and year at the top, and four tabs for results, charts, settings and a comparison of every scenario. Links to a scenario open on either version.
 
 ## How it works
 
@@ -20,6 +23,7 @@ The compiled model was tested cell by cell against the workbook as calculated by
 | File | Purpose |
 | --- | --- |
 | `index.html`, `styles.css`, `app.js` | The page |
+| `mobile.html`, `mobile.css`, `mobile.js` | The phone version (uses the same runtime, model and layout files) |
 | `runtime.js` | Spreadsheet runtime (Excel semantics for the functions the model uses) |
 | `model.js` | Compiled formulas and constants (generated; do not edit by hand) |
 | `spec.js` | Layout of controls, tiles and charts taken from the workbook (generated) |

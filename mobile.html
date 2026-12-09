@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B2A41">
+<title>Taiwan Energy Security Dashboard — phone version</title>
+<meta name="description" content="Phone version of the interactive screening model of Taiwan's electricity demand, power supply, fuel imports and supply shocks, 2025–2050.">
+<link rel="stylesheet" href="mobile.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Taiwan Energy Security Dashboard</h1>
+    <p>Screening model, 2025–2050. Version 4.1.</p>
+  </div>
+  <button id="btn-share" type="button" aria-label="Share this scenario">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+  </button>
+</header>
+
+<div id="loading">Loading the model…</div>
+
+<div id="app" hidden>
+  <div class="bar">
+    <label for="in-C8">Scenario</label>
+    <select id="in-C8"></select>
+    <label for="in-C9">Year</label>
+    <div class="year">
+      <button id="yr-prev" type="button" aria-label="Previous year">‹</button>
+      <select id="in-C9"></select>
+      <button id="yr-next" type="button" aria-label="Next year">›</button>
+    </div>
+  </div>
+
+  <main>
+    <section class="view" id="view-results" role="tabpanel" aria-labelledby="tab-results">
+      <div class="hero" id="hero">
+        <p class="when" id="hero-when"></p>
+        <p class="word" id="hero-word"></p>
+        <p class="why" id="hero-why"></p>
+        <p class="ref" id="hero-ref"></p>
+        <p class="shocks" id="hero-shocks" hidden></p>
+      </div>
+      <p class="legend">Big number: this scenario. Below it: the Reference (current policy) and the difference.</p>
+      <div id="cards"></div>
+      <p class="checks" id="checks"></p>
+      <div class="about">
+        <p><a id="lnk-full" href="./">Open the full dashboard</a> for notes on every setting, the model logic and the references.</p>
+        <p>Authors: Ananya Huria · Bayar Chinzorigt · Jeron Leong · Maral Hamzehloo · Samuel Cossette — UBC Master of Public Policy and Global Affairs</p>
+        <p>Prepared for UBC Master of Public Policy and Global Affairs (Global Policy Project, 2026-27). Research prototype; not an official hourly grid forecast. Charts use <a href="THIRD-PARTY-NOTICES.md">Chart.js</a> (MIT licence).</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-charts" role="tabpanel" aria-labelledby="tab-charts" hidden>
+      <div class="pick">
+        <button id="ch-prev" type="button" aria-label="Previous chart">‹</button>
+        <select id="chart-pick" aria-label="Chart"></select>
+        <button id="ch-next" type="button" aria-label="Next chart">›</button>
+      </div>
+      <div class="chart-box"><canvas id="chart"></canvas></div>
+      <p class="hint">Tap the chart to read the values for one year. Tap a name in the legend to hide or show it.</p>
+    </section>
+
+    <section class="view" id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+      <div class="notice" id="preset-msg" hidden>
+        <p id="preset-text"></p>
+        <button id="btn-custom" type="button">Edit these settings</button>
+      </div>
+      <div id="groups"></div>
+      <p class="tools"><button id="btn-reset" type="button">Reset everything</button></p>
+    </section>
+
+    <section class="view" id="view-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+      <label class="over" for="in-J123">Compare every scenario on</label>
+      <select id="in-J123"></select>
+      <p class="hint" id="cmp-hint"></p>
+      <ol id="cmp"></ol>
+    </section>
+  </main>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-results" aria-controls="view-results" data-view="results" aria-selected="true" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Results</button>
+    <button role="tab" id="tab-charts" aria-controls="view-charts" data-view="charts" aria-selected="false" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 15l4-5 3 3 5-7"/></svg>Charts</button>
+    <button role="tab" id="tab-settings" aria-controls="view-settings" data-view="settings" aria-selected="false" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m4 0h3M4 17h3m4 0h9M15 5v4M9 15v4"/></svg>Settings</button>
+    <button role="tab" id="tab-compare" aria-controls="view-compare" data-view="compare" aria-selected="false" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h14M4 12h9M4 18h16"/></svg>Compare</button>
+  </nav>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+</div>
+
+<script src="chart.umd.min.js"></script>
+<script src="runtime.js?v=4.1"></script>
+<script src="model.js?v=4.1"></script>
+<script src="spec.js?v=4.1"></script>
+<script src="mobile.js?v=1"></script>
+</body>
+</html>
