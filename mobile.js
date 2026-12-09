@@ -260,9 +260,15 @@
   }
 
   // ---- frame: top bar, tabs, share
+  // The arrows move through the years the workbook offers (2026-2030, then 2032, 2035, ...), not year by year.
+  function yearStep(d) {
+    const ys = S.years, i = ys.indexOf(state.C9);
+    if (i >= 0) return ys[i + d];
+    return d > 0 ? ys.find(y => y > state.C9) : ys.slice().reverse().find(y => y < state.C9);
+  }
   function render() {
     $('in-C8').value = state.C8; $('in-C9').value = String(state.C9);
-    $('yr-prev').disabled = state.C9 <= S.years[0]; $('yr-next').disabled = state.C9 >= S.years[S.years.length - 1];
+    $('yr-prev').disabled = yearStep(-1) === undefined; $('yr-next').disabled = yearStep(1) === undefined;
     ({ results: renderResults, charts: renderCharts, settings: renderSettings, compare: renderCompare })[view]();
   }
   function show(v) {
@@ -275,7 +281,8 @@
     fillSelect($('in-C8'), S.presets, state.C8); fillSelect($('in-C9'), S.years, state.C9); fillSelect($('in-J123'), S.compare.metric.opts, state.J123);
     $('in-C8').addEventListener('change', () => setInput('C8', $('in-C8').value));
     $('in-C9').addEventListener('change', () => setInput('C9', Number($('in-C9').value)));
-    $('yr-prev').addEventListener('click', () => setInput('C9', state.C9 - 1)); $('yr-next').addEventListener('click', () => setInput('C9', state.C9 + 1));
+    const stepYear = d => { const y = yearStep(d); if (y !== undefined) setInput('C9', y); };
+    $('yr-prev').addEventListener('click', () => stepYear(-1)); $('yr-next').addEventListener('click', () => stepYear(1));
     $('in-J123').addEventListener('change', () => setInput('J123', $('in-J123').value));
     for (const b of document.querySelectorAll('.tabs button')) b.addEventListener('click', () => show(b.dataset.view));
     $('btn-share').addEventListener('click', () => {
